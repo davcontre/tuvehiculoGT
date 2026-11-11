@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "tuvehiculoGT",
+    "slug": "tuvehiculogt",
+    "scheme": "tuvehiculogt",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "gt.tuvehiculo.app"
+    },
+    "android": {
+      "package": "gt.tuvehiculo.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B3B70"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
