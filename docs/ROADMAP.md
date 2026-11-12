@@ -1,16 +1,21 @@
 # Hoja de ruta de tuvehiculoGT
 
 ## MVP móvil
-- [x] Inicio y navegación inicial
-- [x] Catálogo demostrativo, filtros y detalle
-- [x] Formulario de publicación con validación local
+- [x] Inicio y navegación
+- [x] Registro, inicio y cierre de sesión
+- [x] Catálogo conectado a Supabase, con filtros y detalle
+- [x] Publicación persistente con fotografías comprimidas
+- [x] Edición por el propietario y lista de mis vehículos
+- [x] Cambio de estado por el propietario (publicar, pausar, vendido)
+- [x] Destacados del inicio desde la base de datos
+- [x] Esquema SQL alineado con la aplicación, con bucket y políticas de almacenamiento
 - [x] Pantalla de subastas Próximamente
-- [x] Esquema inicial PostgreSQL con subastas desde el diseño
-- [ ] Registro, inicio de sesión y recuperación de contraseña
-- [ ] CRUD real de vehículos con aprobación de administrador
-- [ ] Carga y almacenamiento seguro de fotografías
-- [ ] Contacto real con vendedor y registro de consultas
-- [ ] Pruebas de accesibilidad y tamaños de pantalla
+- [ ] Recuperación de contraseña
+- [ ] Aprobación de publicaciones por un administrador
+- [ ] Contacto real con el vendedor y registro de consultas
+- [ ] Paginación y búsqueda en servidor
+- [ ] Íconos, pantalla de inicio, términos de uso y política de privacidad
+- [ ] Pruebas automatizadas y de accesibilidad
 
 ## Subastas (preparadas, activación a mediano plazo)
 - [x] Eventos, lotes, participantes, reglas, ofertas, resultados y comisiones modelados

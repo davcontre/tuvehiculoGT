@@ -1,63 +1,56 @@
-# tuvehiculoGT — MVP inicial
+# tuvehiculoGT — MVP (v0.1.1)
 
-Aplicación base multiplataforma para iOS, Android, tablets y web de desarrollo usando Expo + React Native + TypeScript. El backend previsto es Supabase/PostgreSQL. El diseño usa azul, blanco y gris, con el lema **Compra, vende, importa**.
+Aplicación multiplataforma para iOS, Android, tabletas y web con Expo + React Native + TypeScript. El backend es Supabase (Auth, PostgreSQL y Storage). El diseño usa azul, blanco y gris, con el lema **Compra, vende, importa**.
 
-## Incluido en esta entrega
+## Qué hace hoy
 
-- Inicio adaptable con accesos a Comprar, Vender, Importar y Subastas.
-- Catálogo de demostración con búsqueda, filtros y detalle de vehículos.
-- Formulario inicial de publicación con validación local (todavía no guarda en servidor).
-- Pantalla de subastas planificada, desactivada para pujas reales.
-- Pantalla informativa de cuenta/configuración.
-- `supabase/schema.sql`: modelo inicial para perfiles, empresas, inventario, imágenes, consultas, eventos/lotes/participantes/reglas/pujas/resultados de subastas y comisiones.
-- Interruptor `auctions_enabled=false` y políticas de seguridad iniciales para no permitir pujas desde el cliente.
+- **Cuenta:** registro, inicio y cierre de sesión con correo y contraseña. Sin sesión, toda ruta redirige a `/cuenta`.
+- **Inicio:** accesos a Comprar, Vender, Importar y Subastas, y las tres publicaciones más recientes como destacados.
+- **Catálogo:** vehículos publicados con fotografía principal, búsqueda por marca, modelo o año y filtros Todos, Venta inmediata y En importación. «Importar» abre el catálogo con el filtro En importación.
+- **Detalle:** galería, datos y estado. El propietario puede editar el vehículo y cambiar su estado: publicar, pausar o marcar como vendido.
+- **Publicar:** formulario con validación y hasta 6 fotografías, comprimidas en el dispositivo (1,600 px de ancho, 4.5 MB como máximo) y subidas al bucket `vehicle-images`. El vehículo se guarda como borrador.
+- **Mis vehículos:** lista de publicaciones propias con su estado, dentro de la cuenta.
+- **Subastas:** pantalla informativa. El esquema está modelado y el interruptor `auctions_enabled` está en `false`.
 
-**Importante:** los vehículos y precios de la aplicación son ficticios para pruebas. Esta entrega es un scaffold funcional de interfaz, no una aplicación lista para producción. Aún falta conectar el formulario de publicación a Supabase, implementar autenticación real, almacenamiento de imágenes, pruebas, funciones transaccionales de puja, notificaciones y despliegue/publicación en tiendas.
+## Qué falta
+
+Recuperación de contraseña, contacto real con el vendedor, aprobación administrativa de publicaciones, panel administrativo, paginación del catálogo, pruebas automatizadas, íconos y pantalla de inicio, términos de uso y política de privacidad, y las funciones transaccionales de subastas. Ver `docs/ROADMAP.md`.
 
 ## Requisitos
 
-- Node.js LTS instalado en tu Mac.
-- Una cuenta de Expo para compilar/distribuir si lo deseas.
-- Proyecto Supabase (se puede crear después para probar primero la interfaz).
+- Node.js LTS.
+- Un proyecto Supabase.
+- Una cuenta de Expo para compilar y distribuir.
 
 ## Ejecutar localmente
 
-1. Descarga y descomprime este ZIP.
-2. Abre Terminal y entra a la carpeta `tuvehiculoGT`.
-3. Instala dependencias:
+```bash
+npm install
+npx expo start
+```
 
-   ```bash
-   npm install
-   ```
-
-4. Inicia el servidor de desarrollo:
-
-   ```bash
-   npx expo start
-   ```
-
-5. Para probar en un celular, instala **Expo Go** en el dispositivo y escanea el QR. Para iOS, puedes usar un iPhone físico o simulador de Xcode; para Android, Android Studio/emulador. Expo Go tiene limitaciones frente a una compilación de producción.
+Para probar en un teléfono, instala **Expo Go** y escanea el QR. `npm run typecheck` verifica los tipos.
 
 ## Configurar Supabase
 
 1. Crea un proyecto en Supabase.
-2. En el SQL Editor, revisa y ejecuta `supabase/schema.sql` en un proyecto nuevo.
-3. Copia `.env.example` a `.env`.
-4. Rellena `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` con la URL y clave pública (anon/publishable) del proyecto.
-5. Reinicia Expo después de modificar `.env`.
+2. En el SQL Editor, ejecuta `supabase/schema.sql` en un proyecto **nuevo**. Crea las tablas, las políticas RLS y el bucket `vehicle-images`.
+3. Copia `.env.example` a `.env` y rellena `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` con la URL y la clave pública (anon) del proyecto.
+4. Reinicia Expo después de modificar `.env`.
 
-Nunca incluyas la clave `service_role` en la app móvil ni en el navegador. Antes de producción, revisa las políticas RLS con casos de prueba y define las políticas operativas definitivas.
+Nunca incluyas la clave `service_role` en la aplicación ni compartas el archivo `.env`. Si el proyecto Supabase ya tiene tablas, compara su esquema con `schema.sql` antes de ejecutar nada.
 
-## Arquitectura de subastas
+## Estados de una publicación
 
-El esquema reserva las entidades necesarias desde el comienzo. El interruptor global `auctions_enabled` inicia en `false`; las pujas no tienen permisos directos de escritura desde el cliente. Antes de aceptar ofertas reales deben desarrollarse funciones seguras de servidor/RPC transaccionales que validen estado del lote, horario, participante autorizado, incremento mínimo, idempotencia, cierre y adjudicación. No habilitar subastas únicamente cambiando el interruptor.
+| Estado | Código | Visible en el catálogo |
+| --- | --- | --- |
+| Borrador | `draft` | No |
+| Publicado | `published` | Sí |
+| Pausado | `paused` | No |
+| Vendido | `sold` | No |
 
-## Próximos hitos de desarrollo
+Hoy el propietario publica por sí mismo. La aprobación por un administrador está en la hoja de ruta.
 
-1. Autenticación real (registro, inicio de sesión, recuperación de contraseña).
-2. Conectar catálogo a Supabase y crear buckets privados/públicos con reglas de imágenes.
-3. Publicación persistente y flujo de aprobación administrativa.
-4. Contactos/consultas y permisos por rol.
-5. Panel administrativo y pruebas en iOS/Android/tablet.
-6. Subastas transaccionales y acuerdos comerciales a mediano plazo.
-7. Portal web de producción en Next.js conectado al mismo backend.
+## Subastas
+
+El interruptor global `auctions_enabled` inicia en `false` y las pujas no tienen permisos de escritura desde el cliente. Antes de aceptar ofertas reales deben desarrollarse funciones RPC transaccionales que validen estado del lote, horario, participante autorizado, incremento mínimo, idempotencia, cierre y adjudicación. No habilitar subastas únicamente cambiando el interruptor.

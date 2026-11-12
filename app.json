@@ -3,7 +3,7 @@
     "name": "tuvehiculoGT",
     "slug": "tuvehiculogt",
     "scheme": "tuvehiculogt",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "default",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,

@@ -10,7 +10,7 @@ import {
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { money } from '../src/data';
 import { theme as t } from '../src/theme';
@@ -38,7 +38,15 @@ type VehicleImage = {
 
 export default function Catalogo() {
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState('Todos');
+  const { status } = useLocalSearchParams<{ status?: string }>();
+  const [filter, setFilter] = useState(
+    status === 'transito' ? 'En importación' : 'Todos'
+  );
+
+  // Si se llega de nuevo desde «Importar», aplicar el filtro.
+  useEffect(() => {
+    if (status === 'transito') setFilter('En importación');
+  }, [status]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

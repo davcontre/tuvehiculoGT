@@ -297,6 +297,46 @@ export default function VehicleDetail() {
     </View>
   );
 
+  // Cambiar el estado de publicación (solo el propietario).
+  const changeStatus = async (nextStatus: 'published' | 'paused' | 'sold') => {
+    if (!supabase || !vehicle || !isOwner) {
+      Alert.alert('Acceso denegado', 'No puedes cambiar este vehículo.');
+      return;
+    }
+
+    setSaving(true);
+
+    const { data, error } = await supabase
+      .from('vehicles')
+      .update({ status: nextStatus })
+      .eq('id', vehicle.id)
+      .eq('owner_id', session!.user.id)
+      .select('status')
+      .maybeSingle();
+
+    setSaving(false);
+
+    if (error || !data) {
+      Alert.alert(
+        'No fue posible cambiar el estado',
+        error?.message || 'Verifica tus permisos e inténtalo de nuevo.'
+      );
+      return;
+    }
+
+    setVehicle({ ...vehicle, status: data.status });
+  };
+
+  const statusActions: { label: string; next: 'published' | 'paused' | 'sold' }[] =
+    !vehicle || vehicle.status === 'sold'
+      ? []
+      : vehicle.status === 'published'
+        ? [
+            { label: 'Pausar publicación', next: 'paused' },
+            { label: 'Marcar como vendido', next: 'sold' },
+          ]
+        : [{ label: 'Publicar en el catálogo', next: 'published' }];
+
   if (loading) {
     return (
       <SafeAreaView
@@ -602,6 +642,28 @@ export default function VehicleDetail() {
                 </Text>
               </Pressable>
             )}
+
+            {isOwner &&
+              statusActions.map(action => (
+                <Pressable
+                  key={action.next}
+                  disabled={saving}
+                  onPress={() => changeStatus(action.next)}
+                  style={{
+                    backgroundColor: t.white,
+                    borderColor: t.blue,
+                    borderWidth: 1,
+                    borderRadius: 12,
+                    padding: 15,
+                    alignItems: 'center',
+                    opacity: saving ? 0.6 : 1,
+                  }}
+                >
+                  <Text style={{ color: t.blue, fontWeight: '900' }}>
+                    {action.label}
+                  </Text>
+                </Pressable>
+              ))}
 
             {!isOwner && vehicle.status === 'published' && (
               <Pressable

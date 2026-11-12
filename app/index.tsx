@@ -1,17 +1,30 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
+  Image,
+  ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { theme as t } from '../src/theme';
-import { vehicles, money } from '../src/data';
+import { money } from '../src/data';
+import { supabase } from '../src/supabase';
+
+type Featured = {
+  id: string;
+  brand: string;
+  model: string;
+  vehicle_year: number;
+  price: number;
+  source_type: string;
+  image_url: string | null;
+};
 
 function Action({
   icon,
@@ -52,6 +65,61 @@ function Action({
 export default function Home() {
   const { width } = useWindowDimensions();
   const wide = width >= 700;
+  const [featured, setFeatured] = useState<Featured[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Vehículos destacados: las tres publicaciones más recientes.
+  useEffect(() => {
+    let active = true;
+
+    const load = async () => {
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('vehicles')
+        .select('id, brand, model, vehicle_year, price, source_type')
+        .eq('status', 'published')
+        .order('created_at', { ascending: false })
+        .limit(3);
+
+      if (!active) return;
+
+      if (error || !data || data.length === 0) {
+        if (error) console.error('Error cargando destacados:', error.message);
+        setFeatured([]);
+        setLoading(false);
+        return;
+      }
+
+      const { data: images } = await supabase
+        .from('vehicle_images')
+        .select('vehicle_id, image_url, is_primary, created_at')
+        .in('vehicle_id', data.map(v => v.id))
+        .order('is_primary', { ascending: false })
+        .order('created_at', { ascending: true });
+
+      if (!active) return;
+
+      setFeatured(
+        data.map(v => ({
+          ...v,
+          image_url:
+            (images ?? []).find(i => i.vehicle_id === v.id && i.image_url)
+              ?.image_url ?? null,
+        }))
+      );
+      setLoading(false);
+    };
+
+    load();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <SafeAreaView
@@ -224,82 +292,99 @@ export default function Home() {
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-          {vehicles.slice(0, 3).map((v) => (
-            <Pressable
-              key={v.id}
-              onPress={() =>
-                router.push({
-                  pathname: '/vehiculo/[id]',
-                  params: { id: v.id },
-                })
-              }
-              style={{
-                flex: 1,
-                minWidth: wide ? 220 : 280,
-                backgroundColor: t.white,
-                borderRadius: 16,
-                borderWidth: 1,
-                borderColor: t.border,
-                overflow: 'hidden',
-              }}
-            >
-              <View
+          {loading && <ActivityIndicator color={t.blue} />}
+
+          {!loading && featured.length === 0 && (
+            <Text style={{ color: t.muted }}>
+              Todavía no hay vehículos publicados.
+            </Text>
+          )}
+
+          {featured.map((v) => {
+            const imported = v.source_type === 'import';
+
+            return (
+              <Pressable
+                key={v.id}
+                onPress={() =>
+                  router.push({
+                    pathname: '/vehiculo/[id]',
+                    params: { id: v.id },
+                  })
+                }
                 style={{
-                  height: 115,
-                  backgroundColor: t.sky,
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  flex: 1,
+                  minWidth: wide ? 220 : 280,
+                  backgroundColor: t.white,
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: t.border,
+                  overflow: 'hidden',
                 }}
               >
-                <Text style={{ fontSize: 54 }}>{v.emoji}</Text>
-
                 <View
                   style={{
-                    position: 'absolute',
-                    top: 10,
-                    left: 10,
-                    backgroundColor:
-                      v.status === 'Disponible' ? '#E1F6EC' : '#FFF0D8',
-                    paddingHorizontal: 9,
-                    paddingVertical: 5,
-                    borderRadius: 20,
+                    height: 115,
+                    backgroundColor: t.sky,
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  <Text
+                  {v.image_url ? (
+                    <Image
+                      source={{ uri: v.image_url }}
+                      style={{ width: '100%', height: 115 }}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Ionicons
+                      name="car-sport-outline"
+                      size={54}
+                      color={t.blue}
+                    />
+                  )}
+                  <View
                     style={{
-                      fontSize: 11,
-                      fontWeight: '800',
-                      color: v.status === 'Disponible' ? t.green : t.amber,
+                      position: 'absolute',
+                      top: 10,
+                      left: 10,
+                      backgroundColor: imported ? '#FFF0D8' : '#E1F6EC',
+                      paddingHorizontal: 9,
+                      paddingVertical: 5,
+                      borderRadius: 20,
                     }}
                   >
-                    {v.status}
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '800',
+                        color: imported ? t.amber : t.green,
+                      }}
+                    >
+                      {imported ? 'En importación' : 'Disponible'}
+                    </Text>
+                  </View>
+                </View>
+                <View style={{ padding: 14, gap: 5 }}>
+                  <Text
+                    style={{ fontWeight: '800', fontSize: 16, color: t.ink }}
+                  >
+                    {v.brand} {v.model}
+                  </Text>
+                  <Text style={{ color: t.muted, fontSize: 12 }}>
+                    {v.vehicle_year}
+                  </Text>
+                  <Text
+                    style={{ fontWeight: '900', fontSize: 18, color: t.blue }}
+                  >
+                    {money(Number(v.price))}
                   </Text>
                 </View>
-              </View>
-
-              <View style={{ padding: 14, gap: 5 }}>
-                <Text
-                  style={{ fontWeight: '800', fontSize: 16, color: t.ink }}
-                >
-                  {v.title}
-                </Text>
-                <Text style={{ color: t.muted, fontSize: 12 }}>
-                  {v.year} · {v.mileage}
-                </Text>
-                <Text
-                  style={{ fontWeight: '900', fontSize: 18, color: t.blue }}
-                >
-                  {money(v.price)}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
+              </Pressable>
+            );
+          })}
         </View>
 
-        <Text style={{ color: t.muted, fontSize: 11, lineHeight: 16 }}>
-          Versión inicial de demostración. Los vehículos y precios mostrados
-          son datos de prueba, no ofertas reales.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
