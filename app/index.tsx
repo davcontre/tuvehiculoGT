@@ -261,8 +261,8 @@ export default function Home() {
             <Action
               icon="boat-outline"
               title="Importar"
-              sub="Consulta unidades en tránsito"
-              onPress={() => router.push('/catalogo?status=transito')}
+              sub="Explora vehículos de subasta para importar"
+              onPress={() => router.push('/importar')}
             />
             <Action
               icon="hammer-outline"
