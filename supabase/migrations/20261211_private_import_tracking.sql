@@ -9,6 +9,34 @@ set email = u.email
 from auth.users u
 where u.id = p.id and (p.email is null or p.email = '');
 
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $
+begin
+  insert into public.profiles(id, full_name, email)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name',''), new.email)
+  on conflict (id) do update set email = excluded.email;
+  return new;
+end;
+$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+create or replace function public.prevent_customer_role_escalation()
+returns trigger language plpgsql security definer set search_path = public as $
+begin
+  if new.role is distinct from old.role and auth.uid() is not null and not public.is_admin() then
+    raise exception 'Only an administrator can change profile roles';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_profile_role on public.profiles;
+create trigger protect_profile_role before update on public.profiles
+for each row execute function public.prevent_customer_role_escalation();
+
 create or replace function public.sync_profile_email()
 returns trigger
 language plpgsql
