@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ActivityIndicator, View } from 'react-native';
@@ -9,7 +9,7 @@ import type { Session } from '@supabase/supabase-js';
 
 export default function RootLayout() {
   const router = useRouter();
-  const segments = useSegments();
+  const pathname = usePathname();
 
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -51,13 +51,13 @@ export default function RootLayout() {
   useEffect(() => {
     if (!authReady) return;
 
-    const isAccountScreen = segments[0] === 'cuenta';
+    const isAccountScreen = pathname === '/cuenta';
 
     // Sin sesión, enviar siempre al login
     if (!session && !isAccountScreen) {
-      router.replace('/cuenta');
+      router.replace(`/cuenta?returnTo=${encodeURIComponent(pathname)}`);
     }
-  }, [session, authReady, segments, router]);
+  }, [session, authReady, pathname, router]);
 
   // 3. Mostrar carga mientras se verifica la sesión
   if (!authReady) {

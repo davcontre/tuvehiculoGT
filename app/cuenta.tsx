@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Session } from '@supabase/supabase-js';
@@ -32,6 +32,12 @@ type Vehicle = {
 };
 
 export default function Cuenta() {
+  const params = useLocalSearchParams<{ returnTo?: string | string[] }>();
+  const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo;
+  const goAfterAuth = () => {
+    const destination = returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/';
+    router.replace(destination as any);
+  };
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [session, setSession] = useState<Session | null>(null);
@@ -139,7 +145,7 @@ export default function Cuenta() {
             'Tu cuenta de tuvehiculoGT está lista.'
           );
 
-          router.replace('/');
+          goAfterAuth();
         } else {
           Alert.alert(
             'Registro recibido',
@@ -157,7 +163,7 @@ export default function Cuenta() {
 
         if (data.session) {
           setSession(data.session);
-          router.replace('/');
+          goAfterAuth();
         }
       }
     } catch (error: any) {
