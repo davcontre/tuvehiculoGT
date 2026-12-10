@@ -42,7 +42,8 @@ export default function AdminImportaciones() {
     const {data:profiles}=customerIds.length
       ? await supabase.from('profiles').select('id,email').in('id',customerIds)
       : {data:[]};
-    const emailById=new Map((profiles??[]).map((profile:any)=>[profile.id,profile.email]));
+    const emailById=new Map<string,string|null>();
+    (profiles??[]).forEach((profile:any)=>emailById.set(profile.id,profile.email));
     setRows((data??[]).map((item:any)=>({...item,email:emailById.get(item.customer_id)??null})));
     setLoading(false);
   },[]);
