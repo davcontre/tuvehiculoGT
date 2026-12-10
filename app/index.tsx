@@ -276,20 +276,20 @@ export default function Home() {
               icon="boat-outline"
               title="Importar"
               sub="Explora vehículos de subasta para importar"
-              onPress={() => router.push('/importar')}
+              onPress={() => router.push('/importar' as any)}
             />
             <Action
               icon="time-outline"
               title="Seguimiento"
               sub="Consulta el estado de tu importación"
-              onPress={() => router.push('/seguimiento')}
+              onPress={() => router.push('/seguimiento' as any)}
             />
             {isAdmin && (
               <Action
                 icon="settings-outline"
                 title="Administrar importaciones"
                 sub="Gestiona lotes y seguimiento de clientes"
-                onPress={() => router.push('/admin-importaciones')}
+                onPress={() => router.push('/admin-importaciones' as any)}
               />
             )}
             <Action
