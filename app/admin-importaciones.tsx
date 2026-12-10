@@ -36,9 +36,14 @@ export default function AdminImportaciones() {
     const {data:profile}=await supabase.from('profiles').select('role').eq('id',auth.user.id).single();
     if(profile?.role!=='admin'){setAuthorized(false);setLoading(false);return;}
     setAuthorized(true);
-    const {data,error}=await supabase.from('import_shipments').select('id,customer_id,brand,model,vehicle_year,source,lot_number,current_stage,estimated_arrival,profiles:customer_id(email)').order('created_at',{ascending:false});
+    const {data,error}=await supabase.from('import_shipments').select('id,customer_id,brand,model,vehicle_year,source,lot_number,current_stage,estimated_arrival').order('created_at',{ascending:false});
     if(error){Alert.alert('Error',error.message);setLoading(false);return;}
-    setRows((data??[]).map((item:any)=>({...item,email:item.profiles?.email??null})));
+    const customerIds=[...new Set((data??[]).map((item:any)=>item.customer_id))];
+    const {data:profiles}=customerIds.length
+      ? await supabase.from('profiles').select('id,email').in('id',customerIds)
+      : {data:[]};
+    const emailById=new Map((profiles??[]).map((profile:any)=>[profile.id,profile.email]));
+    setRows((data??[]).map((item:any)=>({...item,email:emailById.get(item.customer_id)??null})));
     setLoading(false);
   },[]);
 
