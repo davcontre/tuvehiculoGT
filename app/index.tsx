@@ -67,6 +67,20 @@ export default function Home() {
   const wide = width >= 700;
   const [featured, setFeatured] = useState<Featured[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkAdmin = async () => {
+      if (!supabase) return;
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const { data } = await supabase.from('profiles').select('role').eq('id', auth.user.id).single();
+      if (active) setIsAdmin(data?.role === 'admin');
+    };
+    checkAdmin();
+    return () => { active = false; };
+  }, []);
 
   // Vehículos destacados: las tres publicaciones más recientes.
   useEffect(() => {
@@ -264,6 +278,20 @@ export default function Home() {
               sub="Explora vehículos de subasta para importar"
               onPress={() => router.push('/importar')}
             />
+            <Action
+              icon="time-outline"
+              title="Seguimiento"
+              sub="Consulta el estado de tu importación"
+              onPress={() => router.push('/seguimiento')}
+            />
+            {isAdmin && (
+              <Action
+                icon="settings-outline"
+                title="Administrar importaciones"
+                sub="Gestiona lotes y seguimiento de clientes"
+                onPress={() => router.push('/admin-importaciones')}
+              />
+            )}
             <Action
               icon="hammer-outline"
               title="Subastas"
